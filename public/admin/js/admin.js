@@ -2953,6 +2953,11 @@ window.addEventListener('resize', () => {
 
 // Protege o painel e abre a página inicial.
 async function init() {
+  // Na página de login não exige sessão: o checkSession já trata de
+  // redirecionar para o painel se já houver uma sessão válida. Exigir
+  // sessão aqui causaria redirect infinito (login → login → login …).
+  if (location.pathname.endsWith('admin-login')) return;
+
   const ok = await requireAdmin();
 
   if (ok) {
