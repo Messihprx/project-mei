@@ -431,6 +431,41 @@ function makePlansChart(labels, data) {
 
 const contentEl = document.getElementById('content');
 
+// No mobile cada linha de tabela vira um "card" empilhado. O CSS usa o
+// texto do <th> da coluna como rótulo de cada <td> (via data-label).
+// Em vez de espalhar data-label por todas as tabelas montadas no JS,
+// copiamos o cabeçalho para as células sempre que o conteúdo muda.
+function enhanceTables() {
+  document.querySelectorAll('.table-scroll table').forEach(table => {
+    const headers = Array.from(table.querySelectorAll('thead th'))
+      .map(th => th.textContent.trim());
+    if (!headers.length) return;
+
+    table.querySelectorAll('tbody tr').forEach(tr => {
+      const cells = Array.from(tr.children);
+      // Linha de estado vazio ("Nenhum ...") ocupa a tabela inteira.
+      if (cells.length === 1 && cells[0].hasAttribute('colspan')) return;
+
+      cells.forEach((td, i) => {
+        if (td.tagName !== 'TD') return;
+        if (!td.hasAttribute('data-label') && headers[i]) {
+          td.setAttribute('data-label', headers[i]);
+        }
+        // Célula de ações (botões) ocupa a largura toda no card.
+        if (td.querySelector('.btn, button')) td.classList.add('td-actions');
+      });
+    });
+  });
+}
+
+// Observa o corpo inteiro para pegar também tabelas dentro de modais e
+// atualizações parciais (busca/filtro). Só escuta estrutura, então as
+// marcações feitas aqui não disparam o observador de novo.
+new MutationObserver(() => enhanceTables()).observe(document.body, {
+  childList: true,
+  subtree: true
+});
+
 const TITLES = {
   dashboard: ['Dashboard', 'Visão geral do sistema'],
   usuarios: ['Usuários', 'Gerencie os usuários cadastrados'],

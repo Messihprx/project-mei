@@ -188,7 +188,7 @@ textarea.form-input{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;f
 
 /* ===== Mobile ===== */
 @media(max-width:1100px){.grid-4{grid-template-columns:repeat(2,1fr);}.detail-grid{grid-template-columns:1fr;}}
-@media(max-width:900px){.grid-3{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:900px){.grid-3{grid-template-columns:repeat(2,1fr);}.grid-3 > *:nth-child(3):last-child{grid-column:1 / -1;}}
 @media(max-width:768px){
   /* Menu lateral */
   .sidebar{width:min(272px,86vw);transform:translateX(-100%);box-shadow:0 0 40px rgba(0,0,0,.55);}
@@ -205,15 +205,19 @@ textarea.form-input{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;f
 
   /* Grade: cards de métrica ficam 2 por linha, o resto empilha */
   .grid-2{grid-template-columns:1fr;}
-  .grid-3,.grid-4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
+  .grid-3,.grid-4{grid-template-columns:repeat(2,minmax(0,1fr));}
+  /* Um grid de 3 cards (2 + 1 órfão) passa a ter o último ocupando a
+     linha inteira, em vez de deixar um buraco ao lado. */
+  .grid-3 > *:nth-child(3):last-child{grid-column:1 / -1;}
   .grid{gap:12px;}
+  .grid > *{min-width:0;}
   .fgrid-2,.fgrid-3{grid-template-columns:1fr;}
 
   /* Espaçamentos e cartões */
   .content{padding:16px 14px calc(56px + env(safe-area-inset-bottom));}
-  .card{padding:15px 14px;}
+  .card{padding:15px 14px;min-width:0;}
   .page-head{gap:12px;margin-bottom:18px;}
-  .page-head > .btn{width:100%;}
+  .page-head > .btn{width:100% !important;}
   .page-title{font-size:18px;}
   .metric-value{font-size:22px;margin-top:7px;}
   .metric-label{font-size:10.5px;}
@@ -223,10 +227,25 @@ textarea.form-input{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;f
   .toolbar .search{min-width:0;width:100%;}
   .toolbar select,.toolbar .btn{width:100%;margin-left:0 !important;}
 
-  /* Tabelas: rolagem horizontal com área de toque confortável */
-  .table-scroll{overflow-x:auto;}
-  thead th{padding:11px 12px;}
-  tbody td{padding:11px 12px;}
+  /* Tabelas: cada linha vira um card empilhado. O rótulo de cada
+     campo vem do <th> da coluna (data-label preenchido no admin.js),
+     então nenhuma tabela larga precisa de rolagem horizontal no
+     celular — que era o ponto mais quebrado antes. */
+  .table-scroll{overflow-x:visible;}
+  .table-scroll table{display:block;width:100%;min-width:0;}
+  .table-scroll thead{display:none;}
+  .table-scroll tbody{display:block;}
+  .table-scroll tbody tr{display:block;padding:14px 14px 8px;border-bottom:1px solid var(--border);}
+  .table-scroll tbody tr:last-child{border-bottom:none;}
+  .table-scroll tbody tr:hover{background:transparent;}
+  .table-scroll tbody td{display:block;padding:6px 0;border:none;text-align:left;white-space:normal;font-size:13.5px;}
+  .table-scroll tbody td::before{content:attr(data-label);display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-faint);font-weight:600;margin-bottom:3px;}
+  .table-scroll tbody td[colspan]{text-align:center;padding:22px 10px;}
+  .table-scroll tbody td[colspan]::before{display:none;}
+  .table-scroll tbody td.td-actions{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px;}
+  .table-scroll tbody td.td-actions::before{display:none;}
+  .table-scroll tbody td.td-actions .btn{flex:1 1 auto;margin:0;}
+  .table-scroll tbody td input{width:100% !important;max-width:100%;}
 
   /* Formulários: 16px evita o zoom automático do iOS ao focar */
   .field input,.field select,.field textarea,.search input,select,textarea.form-input,.form-input{font-size:16px;}
@@ -250,6 +269,10 @@ textarea.form-input{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;f
 
   /* Diversos */
   #toast{bottom:calc(18px + env(safe-area-inset-bottom));max-width:calc(100vw - 28px);font-size:13px;}
+  #adminName{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  /* Cabeçalho dos cards de provedor de IA: nome/URL podem ser longos. */
+  #providersList .row-between > div:first-child{flex-wrap:wrap;min-width:0;}
+  #providersList .row-between strong{word-break:break-word;}
   .login-card{padding:26px 20px;}
   .denied-card{padding:28px 20px;}
   .console-box{padding:10px 12px;font-size:11.5px;}
