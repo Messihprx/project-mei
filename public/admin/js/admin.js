@@ -2735,15 +2735,38 @@ async function saveAIConfig() {
   }
 }
 
-async function loadAIConfig() {
+// Quando a edge function responde com erro, o supabase-js devolve sempre a
+// mesma mensagem ("Edge Function returned a non-2xx status code"), o que não
+// diz se foi permissão, token vencido ou função desatualizada. A função manda
+// o motivo real no corpo JSON ("Sem permissão", "Método não permitido"...),
+// então lemos esse corpo para mostrar algo útil na tela.
+async function motivoErroFuncao(error, padrao) {
+  const resposta = error?.context;
+  let motivo = '';
   try {
-    const { data, error } = await supabase.functions.invoke('ai-config', { method: 'GET' });
-    if (error) throw error;
-    return data;
-  } catch (e) {
-    console.error('Erro ao carregar config de IA:', e);
-    return null;
+    if (resposta && !resposta.bodyUsed && typeof resposta.clone === 'function') {
+      const corpo = await resposta.clone().json();
+      motivo = corpo?.error || corpo?.message || '';
+    }
+  } catch {
+    // Corpo vazio ou que não é JSON: seguimos com a mensagem padrão.
   }
+  const status = resposta?.status;
+  if (motivo) return status ? `${motivo} (HTTP ${status})` : motivo;
+  if (status) return `${padrao} (HTTP ${status})`;
+  return error?.message || padrao;
+}
+
+// Lança o motivo real em vez de devolver null: quem chama já mostra
+// e.message na tela, e antes toda falha virava "Falha ao carregar
+// configurações", escondendo a causa.
+async function loadAIConfig() {
+  const { data, error } = await supabase.functions.invoke('ai-config', { method: 'GET' });
+  if (error) {
+    console.error('Erro ao carregar config de IA:', error);
+    throw new Error(await motivoErroFuncao(error, 'Não foi possível carregar as configurações de IA.'));
+  }
+  return data;
 }
 
 // A aba de IA ficou com quatro telas. Em vez de uma página gigante
@@ -3233,8 +3256,14 @@ function cabecalhoIA(titulo, descricao, acoes) {
 // Lê os provedores direto do banco (sem a chave — ela nunca sai do
 // servidor). Usado pelo playground e pelo seletor de modelos.
 async function carregarProvedoresSalvos() {
-  const data = await loadAIConfig();
-  return data?.providers || [];
+  try {
+    const data = await loadAIConfig();
+    return data?.providers || [];
+  } catch {
+    // Playground/diagnóstico continuam abrindo mesmo se a leitura da
+    // configuração falhar — o seletor de provedor é que fica vazio.
+    return [];
+  }
 }
 
 async function chamarDiagnostico(body) {
