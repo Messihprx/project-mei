@@ -30,11 +30,17 @@ async function popularSelectContasVendas() {
 
         if (error) throw error;
 
-        const options = (contas || []).map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('');
+        const opcoes = (contas || []).map(c => ({ valor: c.id, texto: c.nome }));
 
         selects.forEach(sel => {
-            sel.innerHTML = '<option value="" disabled selected>Selecione a conta</option>' + options;
-            montarSelectBusca(sel, { placeholder: 'Buscar conta...' });
+            sel.innerHTML = '<option value="" disabled selected>Selecione a conta</option>' +
+                (contas || []).map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('');
+
+            if (sel._selectBusca) {
+                sel._selectBusca.setOpcoes(opcoes);
+            } else {
+                montarSelectBusca(sel, { placeholder: 'Buscar conta...' });
+            }
         });
     } catch (err) {
         console.error("Erro ao carregar contas:", err.message);

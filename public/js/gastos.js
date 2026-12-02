@@ -1,7 +1,7 @@
 import { supabase } from './auth.js';
 import { verificarStatusPlano, invalidarCachePlano } from './planos.js';
 import { esc, delegate, montarCsv, buscarTodasAsLinhas } from './dom-utils.js';
-import { atualizarSaldoConta, garantirOpcaoConta } from './conta-saldo.js';
+import { atualizarSaldoConta, garantirOpcaoConta, garantirContaPadrao } from './conta-saldo.js';
 import { montarSelectBusca } from './select-busca.js';
 import { criarDataTable } from './datatable.js';
 
@@ -16,6 +16,9 @@ async function popularSelectContasGasto() {
     if (selects.length === 0) return;
 
     try {
+        // Garante que existe ao menos uma conta ativa ("Caixa do Negócio")
+        await garantirContaPadrao();
+
         const { data: { user } } = await supabase.auth.getUser();
         const { data: contas, error } = await supabase
             .from('contas')
@@ -26,14 +29,23 @@ async function popularSelectContasGasto() {
 
         if (error) throw error;
 
-        const options = (contas || []).map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('');
+        const opcoes = (contas || []).map(c => ({ valor: c.id, texto: c.nome }));
 
         selects.forEach(sel => {
-            sel.innerHTML = '<option value="">Sem conta vinculada</option>' + options;
-            montarSelectBusca(sel, {
-                placeholder: 'Buscar conta...',
-                opcaoVazia: { valor: '', texto: 'Sem conta vinculada' }
-            });
+            // Atualiza o select nativo
+            sel.innerHTML = '<option value="">Sem conta vinculada</option>' +
+                (contas || []).map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('');
+
+            // Se o combobox já existe, atualiza as opções; senão, cria
+            if (sel._selectBusca) {
+                sel._selectBusca.setOpcoes(opcoes);
+                sel._selectBusca.setValor('');
+            } else {
+                montarSelectBusca(sel, {
+                    placeholder: 'Buscar conta...',
+                    opcaoVazia: { valor: '', texto: 'Sem conta vinculada' }
+                });
+            }
         });
     } catch (err) {
         console.error("Erro ao carregar contas:", err.message);
