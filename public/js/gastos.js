@@ -36,16 +36,15 @@ async function popularSelectContasGasto() {
             sel.innerHTML = '<option value="">Sem conta vinculada</option>' +
                 (contas || []).map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('');
 
-            // Se o combobox já existe, atualiza as opções; senão, cria
-            if (sel._selectBusca) {
-                sel._selectBusca.setOpcoes(opcoes);
-                sel._selectBusca.setValor('');
-            } else {
+            // Se o combobox ainda não existe, cria; em seguida sincroniza as opções
+            if (!sel._selectBusca) {
                 montarSelectBusca(sel, {
                     placeholder: 'Buscar conta...',
                     opcaoVazia: { valor: '', texto: 'Sem conta vinculada' }
                 });
             }
+            sel._selectBusca.setOpcoes(opcoes);
+            sel._selectBusca.setValor('');
         });
     } catch (err) {
         console.error("Erro ao carregar contas:", err.message);

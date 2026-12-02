@@ -95,8 +95,12 @@ export function montarSelectBusca(alvo, config = {}) {
     // Guarda a referência original da raiz (pode ser reposicionada no body)
     const raizOriginal = raiz;
 
-    // Valor inicial vindo do select nativo (se aplicável)
+    // Valor inicial e opções vindas do select nativo (se aplicável)
     if (alvo.tagName === 'SELECT') {
+        opcoes = [...alvo.querySelectorAll('option')]
+            .filter(o => o.value !== '' && !o.disabled)
+            .map(o => ({ valor: String(o.value), texto: o.textContent.trim() }));
+
         const optSelecionada = alvo.querySelector('option:checked, option[selected]');
         const primeira = optSelecionada || alvo.querySelector('option');
         if (primeira && primeira.value !== undefined && alvo.value !== '') {
@@ -133,9 +137,12 @@ export function montarSelectBusca(alvo, config = {}) {
             listaNoBody = false;
             lista.style.position = '';
             lista.style.top = '';
+            lista.style.bottom = '';
             lista.style.left = '';
             lista.style.right = '';
             lista.style.width = '';
+            lista.style.maxHeight = '';
+            lista.style.overflowY = '';
             lista.style.zIndex = '';
         }
         lista.hidden = true;
@@ -143,27 +150,39 @@ export function montarSelectBusca(alvo, config = {}) {
         indiceAtivo = -1;
     }
 
-    function ancorarListaNoBody() {
-        // Tira a lista do container com overflow e fixa no viewport,
-        // para que o dropdown não fique cortado nem por trás de outros elementos.
-        if (listaNoBody) return;
-        raizOriginal.removeChild(lista);
-        document.body.appendChild(lista);
-
+    function posicionarListaNoBody() {
         const rect = campo.getBoundingClientRect();
-        const largura = rect.width;
-        const top = rect.bottom + window.scrollY;
-        const left = rect.left + window.scrollX;
+        const espacoAbaixo = window.innerHeight - rect.bottom - 12;
+        const espacoAcima = rect.top - 12;
+        const abrirAcima = espacoAbaixo < 180 && espacoAcima > espacoAbaixo;
+        const maxH = Math.max(120, Math.min(260, abrirAcima ? espacoAcima : espacoAbaixo));
 
         lista.style.position = 'fixed';
-        lista.style.zIndex = '1200';
-        lista.style.width = largura + 'px';
-        lista.style.top = top + 'px';
-        lista.style.left = left + 'px';
+        lista.style.zIndex = '10050';
+        lista.style.width = rect.width + 'px';
+        lista.style.left = rect.left + 'px';
         lista.style.right = 'auto';
-        lista.style.maxHeight = '260px';
+        lista.style.maxHeight = maxH + 'px';
         lista.style.overflowY = 'auto';
-        listaNoBody = true;
+
+        if (abrirAcima) {
+            lista.style.top = 'auto';
+            lista.style.bottom = (window.innerHeight - rect.top + 4) + 'px';
+        } else {
+            lista.style.bottom = 'auto';
+            lista.style.top = (rect.bottom + 4) + 'px';
+        }
+    }
+
+    function ancorarListaNoBody() {
+        // Tira a lista do container com overflow e fixa no viewport,
+        // para que o dropdown não fique cortado nem por trás de modais.
+        if (!listaNoBody) {
+            raizOriginal.removeChild(lista);
+            document.body.appendChild(lista);
+            listaNoBody = true;
+        }
+        posicionarListaNoBody();
     }
 
     function abrirLista() {

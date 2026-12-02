@@ -696,13 +696,13 @@ select {
 
 .select-busca-lista {
     position: absolute;
-    z-index: 1200;
+    z-index: 10050;
     top: calc(100% + 4px);
     left: 0;
     right: 0;
     max-height: 220px;
     overflow-y: auto;
-    background: var(--fundo-card, #111827);
+    background: var(--fundo-card-solid, #0f1626);
     border: 1px solid var(--borda-cor);
     border-radius: var(--radius-sm);
     box-shadow: 0 12px 28px rgba(0, 0, 0, .45);
