@@ -161,7 +161,7 @@
                         <ul class="plano-features">
                             <li class="disabled"><i data-lucide="x-circle"></i> Exportar dados (CSV)</li>
                             <li class="disabled"><i data-lucide="x-circle"></i> Importar dados em lote</li>
-                            <li class="disabled"><i data-lucide="x-circle"></i> Relatórios BI avançados</li>
+
                             <li class="disabled"><i data-lucide="x-circle"></i> Histórico financeiro completo</li>
                             <li class="disabled"><i data-lucide="x-circle"></i> Suporte prioritário</li>
                             <li class="disabled"><i data-lucide="x-circle"></i> Acesso contínuo (expira em <span data-limite="trial_dias">14</span> dias)</li>
@@ -235,7 +235,7 @@
                         <ul class="plano-features">
                             <li><i data-lucide="check-circle"></i> <b>Exportar dados para CSV</b> (Vendas, Gastos, Clientes)</li>
                             <li><i data-lucide="check-circle"></i> <b>Importar dados em lote via CSV</b></li>
-                            <li><i data-lucide="check-circle"></i> <b>Relatórios BI avançados</b> (dashboard externo)</li>
+
                             <li><i data-lucide="check-circle"></i> <b>Suporte prioritário</b></li>
                             <li><i data-lucide="check-circle"></i> Acesso contínuo sem expiração</li>
                         </ul>
@@ -262,10 +262,7 @@
                     <h4>Como funciona a importação de dados?</h4>
                     <p>Com o Premium, você pode importar clientes, vendas e gastos em lote via planilhas CSV. O sistema detecta automaticamente as colunas e formatação.</p>
                 </div>
-                <div class="faq-item">
-                    <h4>O que são os Relatórios BI?</h4>
-                    <p>Um dashboard externo com gráficos e análises avançadas do seu negócio, incluindo tendências, comparativos e projeções.</p>
-                </div>
+                
                 <div class="faq-item">
                     <h4>Como funciona a IA?</h4>
                     <p>O assistente IA responde suas perguntas sobre o negócio (faturamento, gastos, resumo), registra dados por comando de texto e analisa tendências. No gratuito, há limite diário de mensagens. No Premium, o limite é maior.</p>
@@ -367,6 +364,11 @@
         // direto para o Checkout Pro e as etapas de PIX/cartão eram uma
         // simulação com botões que chamavam funções inexistentes.
         window.abrirCheckout = async () => {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) {
+                window.location.href = "login";
+                return;
+            }
             document.getElementById('modalCheckout').style.display = 'flex';
             document.getElementById('etapaSelecao').style.display = 'block';
             document.getElementById('etapaProcessando').style.display = 'none';

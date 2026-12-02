@@ -5,14 +5,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FinMEI | Gestão Financeira Inteligente para MEI</title>
+    <meta name="author" content="Breno Messi (Messihprx)">
+    <meta name="github" content="https://github.com/Messihprx">
     <meta name="description"
         content="O sistema de gestão financeira completo para Microempreendedores Individuais. Controle vendas, gastos, clientes, fluxo de caixa e muito mais com FinMEI.">
     <meta name="keywords" content="MEI, gestão financeira, controle de vendas, fluxo de caixa, microempreendedor">
     <meta property="og:title" content="FinMEI | Gestão Financeira para MEI">
     <meta property="og:description"
-        content="Organize seu MEI de forma inteligente. Vendas, gastos, clientes, IA e relatórios em um só lugar.">
+        content="Organize seu MEI de forma inteligente. Vendas, gastos, clientes e IA em um só lugar.">
     <meta property="og:type" content="website">
-    <link rel="icon" href="icon_mei.ico">
+    <link rel="icon" href="icon_mei.ico?v=2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -97,15 +99,17 @@
         .nav-logo-icon {
             width: 36px;
             height: 36px;
-            background: linear-gradient(135deg, var(--primary), var(--accent));
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 60%, #8b5cf6 100%);
             border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-        }
-
-        .nav-logo-icon svg {
-            color: white;
+            color: #fff;
+            font-family: 'Sora', sans-serif;
+            font-size: .68rem;
+            font-weight: 800;
+            letter-spacing: .04em;
+            box-shadow: 0 6px 18px rgba(59, 130, 246, .32);
         }
 
         .nav-logo-text {
@@ -501,8 +505,17 @@
         .mockup-sidebar-logo-icon {
             width: 28px;
             height: 28px;
-            background: linear-gradient(135deg, var(--primary), var(--accent));
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 60%, #8b5cf6 100%);
             border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-family: 'Sora', sans-serif;
+            font-size: .52rem;
+            font-weight: 800;
+            letter-spacing: .04em;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, .28);
         }
 
         .mockup-sidebar-logo-text {
@@ -1793,6 +1806,60 @@
             max-width: 280px;
         }
 
+        .footer-credit {
+            margin-top: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .footer-credit-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text3);
+        }
+
+        .footer-credit-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            width: fit-content;
+            padding: 8px 14px 8px 11px;
+            border: 1px solid var(--border2);
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: border-color 0.2s, background 0.2s, transform 0.2s;
+        }
+
+        .footer-credit-link:hover {
+            border-color: var(--primary);
+            background: var(--surface2);
+            transform: translateY(-1px);
+        }
+
+        .footer-credit-link svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .footer-credit-link small {
+            color: var(--text3);
+            font-weight: 500;
+        }
+
+        .footer-credit-link .lucide {
+            width: 14px;
+            height: 14px;
+            color: var(--text3);
+        }
+
         .footer-col h4 {
             font-size: 0.85rem;
             font-weight: 700;
@@ -1982,8 +2049,8 @@
 
     <!-- ══════════════════════ NAVBAR ══════════════════════ -->
     <nav class="navbar" id="navbar">
-        <a href="#" class="nav-logo">
-            <div class="nav-logo-icon"><i data-lucide="bar-chart-2" style="width:20px;height:20px;"></i></div>
+        <a href="index.html" class="nav-logo">
+            <div class="nav-logo-icon">MEI</div>
             <span class="nav-logo-text">Fin<span>MEI</span></span>
         </a>
         <ul class="nav-links">
@@ -2077,7 +2144,7 @@
                 <div class="mockup-body">
                     <div class="mockup-sidebar">
                         <div class="mockup-sidebar-logo">
-                            <div class="mockup-sidebar-logo-icon"></div>
+                            <div class="mockup-sidebar-logo-icon">MEI</div>
                             <div class="mockup-sidebar-logo-text">FinMEI</div>
                         </div>
                         <div class="mockup-nav-item active">
@@ -2238,7 +2305,7 @@
             <div class="section-label">Funcionalidades</div>
             <h2 class="section-title">Tudo que seu MEI precisa,<br><span class="gradient-text">em um só lugar</span></h2>
             <p class="section-subtitle">Pare de usar planilhas e cadernos. Controle total do seu negócio com poucos cliques,
-                do cadastro de clientes aos relatórios de BI.</p>
+                do cadastro de clientes ao dashboard financeiro.</p>
         </div>
 
         <div class="features-grid">
@@ -2319,18 +2386,7 @@
                     melhorias.</p>
             </div>
 
-            <!-- Card 8: BI -->
-            <div class="feature-card feature-card-indigo" aos="fade-up" aos-delay="500">
-                <span class="feature-card-badge premium">Premium</span>
-                <div class="feature-icon-wrap indigo">
-                    <i data-lucide="bar-chart-3"></i>
-                </div>
-                <h3>Relatórios de BI</h3>
-                <p>Relatórios avançados com análise de faturamento por período, categorias, produtos mais vendidos e
-                    lucratividade.</p>
-            </div>
 
-            <!-- Card 9: WhatsApp -->
             <div class="feature-card feature-card-green" aos="fade-up" aos-delay="550">
                 <span class="feature-card-badge free">Grátis</span>
                 <div class="feature-icon-wrap green">
@@ -2428,7 +2484,7 @@
                     <li><i data-lucide="check" style="width:16px;height:16px;"></i> Cobrança pelo WhatsApp</li>
                     <li><i data-lucide="check" style="width:16px;height:16px;"></i> Comprovantes de venda em PDF</li>
                     <li><i data-lucide="check" style="width:16px;height:16px;"></i> Assistente FinMEI IA</li>
-                    <li class="disabled"><i data-lucide="x" style="width:16px;height:16px;"></i> Relatórios de BI avançados</li>
+                    
                     <li class="disabled"><i data-lucide="x" style="width:16px;height:16px;"></i> Exportação CSV</li>
                     <li class="disabled"><i data-lucide="x" style="width:16px;height:16px;"></i> Suporte prioritário</li>
                 </ul>
@@ -2443,7 +2499,7 @@
                 <ul class="pricing-features">
                     <li><i data-lucide="check" style="width:16px;height:16px;"></i> <strong>Tudo do plano
                             gratuito</strong></li>
-                    <li><i data-lucide="check" style="width:16px;height:16px;"></i> Relatórios de BI avançados</li>
+                    
                     <li><i data-lucide="check" style="width:16px;height:16px;"></i> Exportação de dados em CSV</li>
                     <li><i data-lucide="check" style="width:16px;height:16px;"></i> Suporte prioritário</li>
                     <li><i data-lucide="check" style="width:16px;height:16px;"></i> Acesso antecipado a novidades</li>
@@ -2507,7 +2563,7 @@
                 </button>
                 <div class="faq-answer">
                     <div class="faq-answer-inner">O plano Premium custa <strong>R$ 15,90 por mês</strong>. Com ele você
-                        libera produtos ilimitados, 50 mensagens por dia com a FinMEI IA, relatórios de BI avançados,
+                        libera produtos ilimitados, 50 mensagens por dia com a FinMEI IA, exportação em CSV e suporte prioritário.</div>
                         exportação em CSV e suporte prioritário.</div>
                 </div>
             </div>
@@ -2626,7 +2682,7 @@
         <h2>Pronto para organizar<br><span
                 style="background:linear-gradient(135deg,#3b82f6,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">seu
                 MEI de vez?</span></h2>
-        <p>Junte-se a milhares de microempreendedores que já controlam suas finanças com o FinMEI. Comece hoje, grátis.
+        <p>Venha fazer parte dos microempreendedores que controlam suas finanças com o FinMEI. Comece hoje, grátis.
         </p>
         <div class="cta-buttons">
             <a href="cadastro" class="btn-primary">
@@ -2645,12 +2701,24 @@
     <footer>
         <div class="footer-grid">
             <div class="footer-brand">
-                <a href="#" class="nav-logo" style="margin-bottom: 0;">
-                    <div class="nav-logo-icon"><i data-lucide="bar-chart-2" style="width:18px;height:18px;"></i></div>
+                <a href="index.html" class="nav-logo" style="margin-bottom: 0;">
+                    <div class="nav-logo-icon">MEI</div>
                     <span class="nav-logo-text">Fin<span>MEI</span></span>
                 </a>
                 <p>O sistema de gestão financeira completo para Microempreendedores Individuais. Simples, poderoso e
                     gratuito.</p>
+                <div class="footer-credit">
+                    <span class="footer-credit-label">Criado e desenvolvido por</span>
+                    <a class="footer-credit-link" href="https://github.com/Messihprx" target="_blank"
+                        rel="noopener noreferrer" aria-label="GitHub de Breno Messi (Messihprx)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="currentColor"
+                                d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.17c-3.2.7-3.87-1.37-3.87-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
+                        </svg>
+                        <span>Breno Messi <small>@Messihprx</small></span>
+                        <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                </div>
             </div>
             <div class="footer-col">
                 <h4>Produto</h4>
@@ -2673,9 +2741,9 @@
             <div class="footer-col">
                 <h4>Legal</h4>
                 <ul>
-                    <li><a href="#">Termos de uso</a></li>
-                    <li><a href="#">Privacidade</a></li>
-                    <li><a href="#">Sem valor fiscal</a></li>
+                    <li><a href="termos">Termos de uso</a></li>
+                    <li><a href="privacidade">Privacidade</a></li>
+                    <li><a href="termos#sem-valor-fiscal">Sem valor fiscal</a></li>
                 </ul>
             </div>
         </div>

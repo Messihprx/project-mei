@@ -7,6 +7,8 @@ let chatSending = false;
 let currentSessionId = null;
 let sessions = [];
 let pendingDeleteSessionId = null;
+let perfilChat = { nome: '', foto: '', email: '' };
+let perfilChatPromise = null;
 
 // Escapa ANTES de aplicar o markdown. Sem isso, qualquer HTML que
 // a IA repetisse do texto do usuário era renderizado de verdade.
@@ -30,6 +32,88 @@ function escHtml(s) {
     .replace(/"/g, '&quot;');
 }
 
+function iniciaisChat(nome, email) {
+  let base = String(nome || '').trim();
+  if (!base && email) {
+    base = String(email).split('@')[0].replace(/[._-]+/g, ' ').trim();
+  }
+  if (!base) return 'VC';
+
+  const partes = base.split(/\s+/).filter(Boolean);
+  if (partes.length >= 2) {
+    return (partes[0].charAt(0) + partes[partes.length - 1].charAt(0)).toUpperCase();
+  }
+  return partes[0].slice(0, 2).toUpperCase();
+}
+
+// A foto pode vir do upload em "Meu perfil" (perfis.foto_url) ou do
+// login com Google (user_metadata.avatar_url). Sem foto, o chat usa
+// as iniciais do nome.
+async function carregarPerfilChat() {
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    const user = session?.user;
+    if (!user) return;
+
+    const meta = user.user_metadata || {};
+    let nome = meta.nome || meta.full_name || meta.name || '';
+    let foto = meta.avatar_url || meta.picture || meta.avatar || '';
+
+    const { data, error } = await supabase
+      .from('perfis')
+      .select('nome_completo, foto_url')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (!error && data) {
+      if (data.nome_completo) nome = data.nome_completo;
+      if (data.foto_url) foto = data.foto_url;
+    }
+
+    perfilChat = {
+      nome: String(nome || '').trim(),
+      foto: String(foto || '').trim(),
+      email: user.email || '',
+    };
+  } catch (e) {
+    console.warn('Não foi possível carregar a foto do perfil:', e);
+  }
+}
+
+function iniciarPerfilChat() {
+  if (!perfilChatPromise) perfilChatPromise = carregarPerfilChat();
+  return perfilChatPromise;
+}
+
+function criarAvatarMensagem(role) {
+  const avatar = document.createElement('div');
+  avatar.className = 'msg-avatar';
+
+  if (role === 'assistant') {
+    avatar.textContent = 'IA';
+    return avatar;
+  }
+
+  avatar.classList.add('user-avatar');
+
+  if (perfilChat.foto) {
+    const img = document.createElement('img');
+    img.src = perfilChat.foto;
+    img.alt = perfilChat.nome ? `Foto de ${perfilChat.nome}` : 'Foto do usuário';
+    img.referrerPolicy = 'no-referrer';
+    img.loading = 'lazy';
+    img.addEventListener('error', () => {
+      img.remove();
+      avatar.textContent = iniciaisChat(perfilChat.nome, perfilChat.email);
+    }, { once: true });
+    avatar.appendChild(img);
+  } else {
+    avatar.textContent = iniciaisChat(perfilChat.nome, perfilChat.email);
+  }
+
+  return avatar;
+}
+
 function appendMessage(role, content) {
   const container = document.getElementById('chatMessages');
   const welcome = document.getElementById('chatWelcome');
@@ -38,13 +122,12 @@ function appendMessage(role, content) {
   const div = document.createElement('div');
   div.className = `msg ${role}`;
 
-  const avatar = role === 'user' ? 'V' : 'IA';
   const html = role === 'user' ? escHtml(content) : simpleMarkdown(content);
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  bubble.innerHTML = `<p>${html}</p>`;
 
-  div.innerHTML = `
-    <div class="msg-avatar">${avatar}</div>
-    <div class="msg-bubble"><p>${html}</p></div>
-  `;
+  div.append(criarAvatarMensagem(role), bubble);
 
   container.appendChild(div);
   container.scrollTop = container.scrollHeight;
@@ -56,12 +139,12 @@ function appendTyping() {
   const div = document.createElement('div');
   div.className = 'msg assistant';
   div.id = 'typingIndicator';
-  div.innerHTML = `
-    <div class="msg-avatar">IA</div>
-    <div class="msg-bubble">
-      <div class="msg-typing"><span></span><span></span><span></span></div>
-    </div>
-  `;
+
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  bubble.innerHTML = '<div class="msg-typing"><span></span><span></span><span></span></div>';
+
+  div.append(criarAvatarMensagem('assistant'), bubble);
   container.appendChild(div);
   container.scrollTop = container.scrollHeight;
 }
@@ -88,7 +171,7 @@ function updateUsage(used, limit) {
   const countEl = document.getElementById('usageCount');
   const limitEl = document.getElementById('usageLimit');
   const remainingEl = document.getElementById('usageRemaining');
-  if (el) el.style.display = 'block';
+  if (el) el.style.display = 'flex';
   if (countEl) countEl.textContent = used;
   if (limitEl) limitEl.textContent = limit;
   if (remainingEl) remainingEl.textContent = Math.max(0, limit - used);
@@ -180,7 +263,14 @@ function renderSessions() {
   if (!list) return;
 
   if (sessions.length === 0) {
-    list.innerHTML = '<div style="padding:12px;color:var(--texto-faint);font-size:12px;text-align:center">Nenhuma conversa ainda</div>';
+    list.innerHTML = `
+      <div class="sessions-empty">
+        <span class="sessions-empty-icon"><i data-lucide="message-circle"></i></span>
+        <p>Nenhuma conversa ainda</p>
+        <span>Comece uma nova conversa com a IA.</span>
+      </div>
+    `;
+    if (window.lucide) lucide.createIcons();
     return;
   }
 
@@ -223,24 +313,46 @@ function renderSessions() {
   }
 }
 
+function welcomeHTML() {
+  return `
+    <div class="chat-welcome" id="chatWelcome">
+      <div class="ai-icon-lg">
+        <i data-lucide="sparkles" style="width:34px;height:34px"></i>
+      </div>
+      <span class="welcome-badge"><span class="ai-status-dot"></span> Online agora</span>
+      <h2>Olá! Sou o <span>FinMEI IA</span></h2>
+      <p>Seu assistente financeiro inteligente. Consulte vendas, gastos e clientes, crie registros e peça resumos — tudo em linguagem natural.</p>
+      <div class="chat-suggestions">
+        <button type="button" class="suggestion-card" onclick="window._ia_sendSuggestion('Quanto eu faturei esse mês?')">
+          <span class="suggestion-icon"><i data-lucide="trending-up"></i></span>
+          <span class="suggestion-copy"><strong>Quanto faturei este mês?</strong><small>Total recebido no período</small></span>
+          <i data-lucide="arrow-up-right" class="suggestion-arrow"></i>
+        </button>
+        <button type="button" class="suggestion-card" onclick="window._ia_sendSuggestion('Cadastra um gasto de 80 reais em aluguel')">
+          <span class="suggestion-icon"><i data-lucide="receipt"></i></span>
+          <span class="suggestion-copy"><strong>Cadastrar um gasto</strong><small>Ex.: 80 reais de aluguel</small></span>
+          <i data-lucide="arrow-up-right" class="suggestion-arrow"></i>
+        </button>
+        <button type="button" class="suggestion-card" onclick="window._ia_sendSuggestion('Me dá um resumo do meu negócio')">
+          <span class="suggestion-icon"><i data-lucide="pie-chart"></i></span>
+          <span class="suggestion-copy"><strong>Resumo do negócio</strong><small>Uma visão geral do mês</small></span>
+          <i data-lucide="arrow-up-right" class="suggestion-arrow"></i>
+        </button>
+        <button type="button" class="suggestion-card" onclick="window._ia_sendSuggestion('Quais são meus top gastos?')">
+          <span class="suggestion-icon"><i data-lucide="bar-chart-3"></i></span>
+          <span class="suggestion-copy"><strong>Top gastos</strong><small>Onde seu dinheiro está indo</small></span>
+          <i data-lucide="arrow-up-right" class="suggestion-arrow"></i>
+        </button>
+      </div>
+      <p class="welcome-hint"><i data-lucide="shield-check"></i> Seus dados ficam privados e a IA usa apenas as informações da sua conta.</p>
+    </div>
+  `;
+}
+
 window._ia_createNewSession = async () => {
   currentSessionId = null;
   const container = document.getElementById('chatMessages');
-  container.innerHTML = `
-    <div class="chat-welcome" id="chatWelcome">
-      <div class="ai-icon-lg">
-        <i data-lucide="sparkles" style="width:36px;height:36px"></i>
-      </div>
-      <h2>Olá! Sou o FinMEI IA</h2>
-      <p>Seu assistente financeiro inteligente. Posso consultar suas vendas, gastos, criar registros e muito mais. É só pedir!</p>
-      <div class="chat-suggestions">
-        <button onclick="window._ia_sendSuggestion('Quanto eu faturei esse mês?')">Quanto faturei esse mês?</button>
-        <button onclick="window._ia_sendSuggestion('Cadastra um gasto de 80 reais em aluguel')">Cadastrar gasto</button>
-        <button onclick="window._ia_sendSuggestion('Me dá um resumo do meu negócio')">Resumo do negócio</button>
-        <button onclick="window._ia_sendSuggestion('Quais são meus top gastos?')">Top gastos</button>
-      </div>
-    </div>
-  `;
+  container.innerHTML = welcomeHTML();
   lucide.createIcons();
   renderSessions();
   document.getElementById('chatInput')?.focus();
@@ -405,6 +517,7 @@ async function sendMessage() {
     input.value = '';
     autoResize();
     hideLimitMsg();
+    await iniciarPerfilChat();
     appendMessage('user', message);
     setLoading(true);
     appendTyping();
@@ -509,6 +622,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (input) {
     input.addEventListener('input', autoResize);
   }
+  iniciarPerfilChat();
   loadSessions();
   loadUsage();
 });

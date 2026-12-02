@@ -170,17 +170,12 @@ const SYSTEM_PROMPT = `Você é o FinMei, assistente financeiro inteligente do F
 ### Planos
 - Gratuito: período de teste, com limites de clientes, movimentações,
   produtos e mensagens por dia
-- Premium: sem limite de cadastro, exportação, relatórios BI e mais
+- Premium: sem limite de cadastro, exportação e mais
   mensagens por dia
 - Pagamento via Mercado Pago (cartão com renovação automática ou PIX avulso)
 - NUNCA invente os números dos limites nem o preço: os valores válidos
   chegam na seção "Plano do usuário" do contexto. Se algum não estiver
   lá, diga para conferir na página de Planos em vez de chutar.
-
-### Relatórios BI (Premium)
-- Dashboard analítico com gráficos avançados (Plotly)
-- KPIs: Receita, A Receber, Despesas, Lucro, Ticket Médio
-- Gráficos: evolução diária, status das vendas, receita vs despesas, gastos por categoria, top clientes
 
 ### Importar CSV (Premium)
 - Importação de planilhas CSV para clientes, gastos e vendas
@@ -1637,7 +1632,7 @@ async function executeTool(name: string, args: Record<string, unknown>, supabase
 
       const cliente = clientes[0];
       // Soft delete, igual ao site (clientes.js): o histórico de vendas
-      // do cliente continua no relatório e no BI.
+      // do cliente é mantido.
       const { error } = await supabaseAdmin.from('clientes')
         .update({ ativo: false }).eq('id', cliente.id).eq('user_id', userId);
       if (error) return { error: error.message };

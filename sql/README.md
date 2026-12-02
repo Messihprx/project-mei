@@ -21,6 +21,7 @@ nada.
 | 11 | `fix_perfis_nome_email.sql` | Preenche nome e e-mail nos perfis |
 | 12 | `verificar_email_confirmado.sql` | Confirmação de e-mail entre dispositivos |
 | 13 | `transferencias.sql` | Histórico de transferências entre contas |
+| 14 | `conta_padrao.sql` | Cria a conta "Caixa do Negócio" automática no cadastro (e para usuários antigos sem conta) |
 
 > `admin_supabase.sql` precisa vir antes de qualquer script que use
 > `is_admin()` — que são quase todos os seguintes.
@@ -32,18 +33,18 @@ nada.
 | 1 | `plano_limites.sql` | **Aplica o plano no banco.** Tabela de limites + `plano_ativo()` + triggers |
 | 2 | `assinaturas.sql` | Assinatura recorrente do Mercado Pago |
 | 3 | `dashboard_rpc.sql` | `dashboard_resumo()` — agrega no servidor |
-| 4 | `bi_handoff.sql` | Acesso de uso único ao app de BI |
-| 5 | `rpc_throttle.sql` | Limite de taxa na verificação de e-mail |
-| 6 | `indices.sql` | Índices das tabelas de negócio |
-| 7 | `gateway_webhook_secret.sql` | Chave de assinatura do webhook |
-| 8 | `ai_providers_extra.sql` | Autenticação livre nos provedores de IA |
-| 9 | `ai_logs.sql` | Registro de falhas da IA |
-| 10 | `consistencia.sql` | Corrige a data das vendas importadas e unifica os limites |
-| 11 | `contas_financeiras.sql` | Tabela `contas`, `conta_id` em vendas/despesas e a RPC `incrementar_saldo` |
-| 12 | `transferencias.sql` | Tabela `transferencias` — histórico de transferências entre contas |
-| 13 | `venda_itens.sql` | Tabela `venda_itens` — venda com vários produtos (item com qtd e preço unit); backfill das vendas antigas |
-| 14 | `dashboard_rpc.sql` | **Reexecute após o item 13** — o donut por produto passa a somar pelos itens |
-| 15 | `perfil_mei.sql` | Campos do perfil, foto do usuário e bucket `avatars` |
+| 4 | `rpc_throttle.sql` | Limite de taxa na verificação de e-mail |
+| 5 | `indices.sql` | Índices das tabelas de negócio |
+| 6 | `gateway_webhook_secret.sql` | Chave de assinatura do webhook |
+| 7 | `ai_providers_extra.sql` | Autenticação livre nos provedores de IA |
+| 8 | `ai_logs.sql` | Registro de falhas da IA |
+| 9 | `consistencia.sql` | Corrige a data das vendas importadas e unifica os limites |
+| 10 | `contas_financeiras.sql` | Tabela `contas`, `conta_id` em vendas/despesas e a RPC `incrementar_saldo` |
+| 11 | `transferencias.sql` | Tabela `transferencias` — histórico de transferências entre contas |
+| 12 | `venda_itens.sql` | Tabela `venda_itens` — venda com vários produtos (item com qtd e preço unit); backfill das vendas antigas |
+| 13 | `dashboard_rpc.sql` | **Reexecute após o item 12** — o donut por produto passa a somar pelos itens |
+| 14 | `perfil_mei.sql` | Campos do perfil, foto do usuário e bucket `avatars` |
+| 15 | `conta_padrao.sql` | Conta "Caixa do Negócio" automática para novos usuários e retroativa para quem não tem nenhuma |
 
 ## O que cada um resolve, quando não é óbvio
 
@@ -57,9 +58,7 @@ role ignora RLS mas não ignora trigger.
 PostgREST corta em 1000 linhas sem avisar, então o Saldo Geral ficava errado em
 silêncio assim que o usuário passava desse volume.
 
-**`bi_handoff.sql`** substituiu o `?user_id=<uuid>` na URL do relatório, em que
-o Streamlit confiava. Quem tivesse o UUID de alguém via o financeiro daquela
-pessoa.
+
 
 **`consistencia.sql`** corrige as vendas importadas por CSV, que gravavam a data
 da planilha em `created_at` e deixavam `data_venda` com o horário da importação
@@ -70,6 +69,14 @@ etc.), liga `conta_id` a vendas e despesas e cria a RPC `incrementar_saldo`
 usada pela tool `transferir_entre_contas` da IA. As páginas de Contas do site e
 as 6 tools de contas do chat dependem dele. Idempotente: se a tabela já existe,
 só falta a RPC.
+
+**`conta_padrao.sql`** garante que ninguém comece com a tela de Contas vazia.
+Atualiza a trigger `handle_new_user` para criar uma conta **Caixa do Negócio** (tipo
+`caixa`, finalidade `negocio`, saldo zero) junto com o perfil e faz o mesmo
+retroativamente para usuários que ainda não têm nenhuma conta. Rode depois de
+`contas_financeiras.sql`. A página de Contas também tem um fallback em
+JavaScript, então mesmo um banco sem esta migração cria o Caixa do Negócio na primeira
+visita.
 
 **`transferencias.sql`** cria a tabela `transferencias` — antes, a transferência
 só ajustava os saldos e nenhum registro era gravado, então não havia histórico

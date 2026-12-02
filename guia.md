@@ -2,7 +2,7 @@
 
 Este guia cobre tudo que precisa ser feito **fora do código** para o sistema
 funcionar: scripts SQL, secrets, deploy das Edge Functions e configuração do
-Mercado Pago e do app de BI.
+Mercado Pago.
 
 Para entender o projeto (o que é, como está organizado, como rodar local),
 comece pelo [README.md](README.md).
@@ -29,18 +29,17 @@ Rode no **Supabase → SQL Editor**, **nesta ordem**:
 | 1 | `sql/plano_limites.sql` | Tabela de limites + funções `plano_ativo()` / `limite_disponivel()` + **triggers que aplicam o plano no banco** |
 | 2 | `sql/assinaturas.sql` | Assinatura recorrente do Mercado Pago |
 | 3 | `sql/dashboard_rpc.sql` | Agregação do dashboard no servidor |
-| 4 | `sql/bi_handoff.sql` | Acesso seguro ao app de BI |
-| 5 | `sql/rpc_throttle.sql` | Limite de taxa na verificação de e-mail |
-| 6 | `sql/indices.sql` | Índices das tabelas de negócio |
-| 7 | `sql/gateway_webhook_secret.sql` | Chave de assinatura do webhook, editável pelo admin |
-| 8 | `sql/ai_providers_extra.sql` | Autenticação livre nos provedores de IA (header, prefixo, headers extras) |
-| 9 | `sql/ai_logs.sql` | Registro de falhas da IA, visível no painel |
-| 10 | `sql/consistencia.sql` | Corrige a data das vendas importadas e unifica os limites entre tela e banco |
-| 11 | `sql/contas_financeiras.sql` | Tabela `contas`, `conta_id` em vendas/despesas e a RPC `incrementar_saldo` (páginas de Contas e as tools de contas da IA) |
-| 12 | `sql/transferencias.sql` | Tabela `transferencias` — histórico de transferências entre contas (RF111/RF115), gravado pelo site e pela IA |
-| 13 | `sql/venda_itens.sql` | Tabela `venda_itens` — uma venda com vários produtos (item com qtd e preço unit); faz backfill das vendas antigas |
-| 14 | `sql/dashboard_rpc.sql` | **Reexecute após o item 13** — o donut de vendas por produto passa a somar pelos itens |
-| 15 | `sql/perfil_mei.sql` | Campos do perfil, foto do usuário e bucket `avatars` |
+| 4 | `sql/rpc_throttle.sql` | Limite de taxa na verificação de e-mail |
+| 5 | `sql/indices.sql` | Índices das tabelas de negócio |
+| 6 | `sql/gateway_webhook_secret.sql` | Chave de assinatura do webhook, editável pelo admin |
+| 7 | `sql/ai_providers_extra.sql` | Autenticação livre nos provedores de IA (header, prefixo, headers extras) |
+| 8 | `sql/ai_logs.sql` | Registro de falhas da IA, visível no painel |
+| 9 | `sql/consistencia.sql` | Corrige a data das vendas importadas e unifica os limites entre tela e banco |
+| 10 | `sql/contas_financeiras.sql` | Tabela `contas`, `conta_id` em vendas/despesas e a RPC `incrementar_saldo` (páginas de Contas e as tools de contas da IA) |
+| 11 | `sql/transferencias.sql` | Tabela `transferencias` — histórico de transferências entre contas (RF111/RF115), gravado pelo site e pela IA |
+| 12 | `sql/venda_itens.sql` | Tabela `venda_itens` — uma venda com vários produtos (item com qtd e preço unit); faz backfill das vendas antigas |
+| 13 | `sql/dashboard_rpc.sql` | **Reexecute após o item 13** — o donut de vendas por produto passa a somar pelos itens |
+| 14 | `sql/perfil_mei.sql` | Campos do perfil, foto do usuário e bucket `avatars` |
 
 > Os scripts assumem que `sql/admin_supabase.sql` (função `is_admin()`) já foi
 > executado. Se ainda não foi, rode-o antes do item 1.
@@ -57,21 +56,9 @@ não ignora trigger.
 
 Só um segredo precisa de linha de comando:
 
-```bash
-# Segredo compartilhado com o app de BI.
-# Invente uma string longa e aleatória — ela precisa ser IDÊNTICA
-# à que você vai colocar nos Secrets do Streamlit (passo 6).
-npx supabase secrets set BI_SHARED_SECRET=UMA_STRING_LONGA_E_ALEATORIA
-```
-
 **O access token e a chave secreta do webhook do Mercado Pago não vão
 aqui** — os dois são configurados pela tela *Config. de pagamento* do
 painel admin, e podem ser trocados a qualquer momento sem redeploy.
-
-> Por que o `BI_SHARED_SECRET` é diferente: ele é um segredo compartilhado
-> entre dois sistemas. Mesmo guardado no banco, o Streamlit continuaria
-> precisando da própria cópia — deixá-lo editável pela tela só criaria um
-> jeito fácil de trocar de um lado, esquecer do outro e derrubar o BI.
 
 ---
 
@@ -88,7 +75,6 @@ npx supabase functions deploy mp-config
 npx supabase functions deploy ai-chat
 npx supabase functions deploy ai-config
 npx supabase functions deploy admin-users
-npx supabase functions deploy bi-token
 
 # Webhook: precisa ser público (o Mercado Pago chama sem JWT).
 # Quem autentica aqui é a assinatura HMAC, não o JWT.
@@ -168,36 +154,7 @@ Com o sistema no ar, quase nada mais precisa de deploy:
 
 ---
 
-## 6. App de BI (Streamlit)
-
-Em **Settings → Secrets** do app no Streamlit Cloud:
-
-```toml
-SUPABASE_URL = "https://SEU_PROJECT_ID.supabase.co"
-SUPABASE_ANON_KEY = "sb_publishable_..."   # chave PÚBLICA, nunca a service role
-BI_SHARED_SECRET = "a mesma string do passo 2"
-```
-
-> **Atenção:** se antes você tinha `SUPABASE_KEY` com a **service role**, troque
-> pela chave anon/publishable e **remova** `ADMIN_PASSWORD`. O app não usa mais
-> nenhuma das duas.
-
-**O que mudou:** o relatório era aberto com `?user_id=<uuid>` e o Streamlit
-confiava nesse parâmetro, lendo a base inteira com service role — quem tivesse
-o UUID de alguém via o financeiro daquela pessoa, e havia uma senha mestra com
-valor padrão embutido no código. Agora o site gera um código de uso único
-válido por 5 minutos, o Streamlit troca esse código pela sessão do usuário, e
-**quem filtra os dados é o RLS do Postgres**. O modo administrador saiu da URL
-e passou a depender de `perfis.role = 'admin'`.
-
-Se o endereço do app no Streamlit mudar, atualize a constante `urlStreamlit` em
-`public/js/dashboard.js`.
-
----
-
----
-
-## 7. Rodar local e publicado sem trocar nada no código
+## 6. Rodar local e publicado sem trocar nada no código
 
 A pasta `public/` vira a **raiz** do site no Netlify, mas continua sendo uma
 subpasta quando você abre o projeto local. Então o mesmo link tem dois
@@ -241,7 +198,7 @@ falham na sua máquina — e vice-versa.
 
 ---
 
-## 8. Diagnóstico da IA (aba "Configuração de IA")
+## 7. Diagnóstico da IA (aba "Configuração de IA")
 
 A aba tem quatro telas:
 
@@ -279,19 +236,17 @@ e troca de provedor no fallback. Guarda 30 dias.
 
 ---
 
-## 9. Ao publicar em produção
+## 8. Ao publicar em produção
 
 - [ ] Senha do admin trocada
 - [ ] Redirect URLs do Supabase com os padrões local **e** de produção
 - [ ] Todos os scripts SQL de `sql/` executados na ordem
-- [ ] `BI_SHARED_SECRET` configurado no Supabase **e** no Streamlit, com o mesmo valor
 - [ ] Access token e chave secreta do webhook preenchidos no painel admin
 - [ ] Card "Webhook" do painel admin mostrando **Configurado** (e não "Sem verificação")
 - [ ] Edge Functions publicadas
 - [ ] Webhook do MP apontando para a URL certa, com os 3 eventos marcados
 - [ ] URLs de retorno (`checkout_sucesso/erro/pendente`) apontando para o domínio real
 - [ ] Preço confirmado no painel admin (R$ 15,90 e não R$ 1,00 de teste)
-- [ ] Secrets do Streamlit trocados para a chave anon
 - [ ] Testado com as credenciais de **teste** do Mercado Pago antes das de produção
 - [ ] Provedor de IA validado pelo **Playground** (aba IA → Playground)
 - [ ] **Diagnóstico** de tools rodado sem falhas (aba IA → Diagnóstico)

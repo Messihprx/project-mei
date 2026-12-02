@@ -1,6 +1,6 @@
 import { supabase } from './auth.js';
 import { esc, delegate } from './dom-utils.js';
-import { atualizarSaldoConta } from './conta-saldo.js';
+import { atualizarSaldoConta, garantirContaPadrao } from './conta-saldo.js';
 import { montarSelectBusca } from './select-busca.js';
 
 const labelsTipo = {
@@ -48,16 +48,39 @@ async function carregarContas() {
 
     try {
         const { data: { user } } = await supabase.auth.getUser();
-        const { data: contas, error } = await supabase
-            .from('contas')
-            .select('*')
-            .eq('user_id', user.id)
-            .eq('ativo', !mostrandoInativas)
-            .order('created_at', { ascending: false });
 
-        if (error) throw error;
+        const buscarContas = async () => {
+            const { data, error } = await supabase
+                .from('contas')
+                .select('*')
+                .eq('user_id', user.id)
+                .eq('ativo', !mostrandoInativas)
+                .order('created_at', { ascending: false });
 
-        if (!contas || contas.length === 0) {
+            if (error) throw error;
+            return data || [];
+        };
+
+        let contas = await buscarContas();
+
+        // Conta criada antes da migração (ou cadastro sem a trigger): cria o
+        // "Caixa do Negócio" na primeira visita e recarrega a lista.
+        // Só cria se o usuário não tiver NENHUMA conta (nem inativada),
+        // para não recriar depois que ele inativar as contas de propósito.
+        if (contas.length === 0 && !mostrandoInativas) {
+            const { count, error: erroCount } = await supabase
+                .from('contas')
+                .select('id', { count: 'exact', head: true })
+                .eq('user_id', user.id);
+
+            if (erroCount) throw erroCount;
+            if ((count || 0) === 0) {
+                const contaId = await garantirContaPadrao();
+                if (contaId) contas = await buscarContas();
+            }
+        }
+
+        if (contas.length === 0) {
             container.innerHTML = `
                 <div style="text-align:center; padding:3rem 1rem; color:var(--texto-secundario);">
                     <i data-lucide="${mostrandoInativas ? 'eye-off' : 'wallet'}" style="width:48px; height:48px; margin-bottom:1rem; opacity:0.4;"></i>

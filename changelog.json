@@ -2,17 +2,12 @@
   "changelogs": [
     {
       "data": "2026-08-28",
-      "resumo": "Limites de plano aplicados no banco, assinatura recorrente, relatório de BI protegido, dashboard agregado no servidor, painel de diagnóstico de IA e correções de segurança.",
+      "resumo": "Limites de plano aplicados no banco, assinatura recorrente, dashboard agregado no servidor, painel de diagnóstico de IA e correções de segurança.",
       "atualizacoes": [
         {
           "categoria": "Segurança",
           "titulo": "Senha do administrador removida do código",
           "descricao": "A senha de acesso ao painel estava escrita num comentário HTML dentro da página de login, visível para qualquer pessoa com Exibir código-fonte. O comentário foi removido e a senha precisa ser trocada no Supabase."
-        },
-        {
-          "categoria": "Segurança",
-          "titulo": "Relatórios de BI deixam de ser abertos por link adivinhável",
-          "descricao": "O relatório era aberto com o identificador do usuário na própria URL, e o app confiava nesse parâmetro lendo a base inteira com permissão total: quem tivesse o identificador de alguém via o financeiro daquela pessoa. Agora o site gera um código de uso único, válido por 5 minutos, e quem filtra os dados é o próprio banco. A senha mestra com valor padrão embutido no código foi eliminada."
         },
         {
           "categoria": "Segurança",

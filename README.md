@@ -2,7 +2,7 @@
 
 Sistema de gestão financeira para MEI (Microempreendedor Individual). Controle
 de vendas, gastos, clientes, produtos e devedores, com dashboard, assistente de
-IA que executa ações por conversa, relatórios de BI e assinatura paga.
+IA que executa ações por conversa e assinatura paga.
 
 ---
 
@@ -35,7 +35,6 @@ pessoa não descobrir o bloqueio depois de digitar tudo.
 | Backend | Supabase Edge Functions (Deno / TypeScript) |
 | Pagamento | Mercado Pago — assinatura recorrente no cartão e pagamento avulso no PIX |
 | IA | Qualquer provedor compatível com OpenAI, mais Google Gemini e Anthropic nativos |
-| Relatórios BI | App Streamlit separado ([app.py](app.py)) |
 | Hospedagem | Netlify (publica a pasta `public/`) |
 
 ---
@@ -54,7 +53,6 @@ public/              o site. É a raiz publicada no Netlify
 supabase/functions/  Edge Functions, uma pasta por função
 sql/                 scripts do banco, numerados no guia.md
 email-templates/     HTML dos e-mails, colado no painel do Supabase
-app.py               app de BI em Streamlit (deploy separado)
 estrutura.sql        referência do schema atual (não é para rodar)
 guia.md              como configurar e publicar
 netlify.toml         rotas limpas (sem .html) e headers
@@ -142,7 +140,7 @@ Connection string → URI) e serve para rodar SQL/DDL sem passar pela API.
 ## Publicando
 
 O passo a passo completo está em **[guia.md](guia.md)**: scripts SQL na ordem,
-secrets, deploy das funções, configuração do Mercado Pago e do app de BI.
+secrets, deploy das funções e configuração do Mercado Pago.
 
 Resumo: rodar os scripts de `sql/` na ordem do guia, publicar as 8 Edge
 Functions, e apontar o Netlify para a pasta `public/`.
@@ -208,7 +206,14 @@ Em `/admin/admin-login`, restrito a `perfis.role = 'admin'`.
 | Tool da IA falhando | Admin → IA → **Diagnóstico** |
 | Pagamento não libera | Logs da função `mp-webhook` no Supabase |
 | Cadastro bloqueado | Erro traz o motivo (`LIMITE_ATINGIDO` / `PLANO_EXPIRADO`) |
-| Relatório BI não abre | Logs da função `bi-token`; conferir `BI_SHARED_SECRET` nos dois lados |
+
+---
+
+## Autor
+
+Criado e desenvolvido por **Breno Messi** (conhecido como **Messihprx**).
+
+- GitHub: [github.com/Messihprx](https://github.com/Messihprx)
 
 ---
 

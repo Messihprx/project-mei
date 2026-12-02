@@ -297,3 +297,31 @@ REVOKE ALL ON FUNCTION public.meu_uso_plano() FROM public;
 GRANT EXECUTE ON FUNCTION public.meu_uso_plano() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.plano_ativo(uuid) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.limite_disponivel(uuid, text) TO authenticated, service_role;
+
+-- ------------------------------------------------------------
+-- 6. limites_publicos() — números da página de planos
+--    A página de planos é pública (aberta antes do login), então
+--    precisa ler os limites sem sessão. Retorna só os números
+--    exibidos na tela; nada de dados de usuário.
+-- ------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.limites_publicos()
+RETURNS json
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT json_build_object(
+    'gratuito', json_build_object(
+      'clientes',      max_clientes,
+      'movimentacoes', max_movimentacoes,
+      'produtos',      max_produtos,
+      'trial_dias',    trial_dias
+    )
+  )
+  FROM public.plano_limites
+  WHERE plan_type = 'gratuito' AND active;
+$$;
+
+REVOKE ALL ON FUNCTION public.limites_publicos() FROM public;
+GRANT EXECUTE ON FUNCTION public.limites_publicos() TO anon, authenticated, service_role;

@@ -233,16 +233,6 @@ ai_error_logs
 -- INFRAESTRUTURA
 -- ============================================================
 
--- Handoff de uso único para o app de BI. Sem policy de propósito:
--- nem o dono lê. Só a service role toca.
-bi_handoff
-  token         text PK
-  user_id       uuid NOT NULL -> auth.users(id) ON DELETE CASCADE
-  access_token  text NOT NULL
-  expira_em     timestamptz NOT NULL   -- 5 minutos
-  usado_em      timestamptz
-  criado_em     timestamptz NOT NULL
-
 -- Limite de taxa das RPCs públicas. Sem policy: só funções.
 rpc_throttle
   chave     text
@@ -302,7 +292,6 @@ limpar_bi_handoff()                   void     tokens vencidos do BI
 --                   mostrar "3 de 10"); escrita só admin.
 --   ai_limits       leitura liberada, escrita só admin.
 --   ai_error_logs   leitura e exclusão só admin; escrita só service role.
---   bi_handoff      NENHUMA policy. Nem o dono lê.
 --   rpc_throttle    NENHUMA policy. Só as funções SECURITY DEFINER.
 --
 -- E o que o RLS NÃO cobre: os limites do plano. Quem aplica são as

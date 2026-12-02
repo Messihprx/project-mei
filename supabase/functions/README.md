@@ -13,7 +13,7 @@ e o painel não consegue puxar um arquivo de fora da pasta da função.
 | `mp-subscription` | app | usuário | Criar e cancelar assinatura recorrente |
 | `mp-config` | admin | admin | Credenciais e configuração do gateway |
 | `mp-webhook` | Mercado Pago | **assinatura HMAC** | Confirmação de pagamento |
-| `bi-token` | app + Streamlit | usuário / segredo | Acesso de uso único ao relatório |
+
 
 ## Detalhes que não dá para adivinhar lendo o código
 
@@ -31,9 +31,7 @@ normal. Ficam aqui porque o teste de ações precisa rodar exatamente o mesmo
 código que atende os usuários — e sem poder compartilhar arquivo entre funções,
 juntar é o que garante isso.
 
-**`bi-token` tem dois lados.** Autenticada, emite um código de uso único para o
-usuário logado. Com o header `x-bi-secret`, troca esse código pela sessão — é o
-Streamlit chamando.
+
 
 **Nenhuma devolve segredo sem ser pedido.** `ai-config` e `mp-config` mascaram
 chaves no GET e só entregam o valor real nas ações `reveal_key` / `reveal`, com
@@ -45,7 +43,6 @@ Configurados com `npx supabase secrets set` (ver [guia.md](../../guia.md)):
 
 | Secret | Usado por | Observação |
 |---|---|---|
-| `BI_SHARED_SECRET` | `bi-token` | Precisa ser idêntico ao dos Secrets do Streamlit |
 | `MP_ACCESS_TOKEN` | funções `mp-*` | Opcional: o painel admin tem prioridade |
 | `MP_WEBHOOK_SECRET` | `mp-webhook` | Opcional: o painel admin tem prioridade |
 

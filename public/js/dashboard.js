@@ -609,33 +609,3 @@ function inicializarBuscaHeader() {
     });
 }
 
-window.abrirRelatorioAnalitico = async function() {
-    const statusObj = await verificarStatusPlano();
-    if (!statusObj.premium) {
-        mostrarModal('Recurso Premium', 'O módulo de Relatórios de BI Avançados está disponível apenas para assinantes Premium. Faça o upgrade agora!', 'alerta');
-        setTimeout(() => { window.location.href = "planos"; }, 2000);
-        return;
-    }
-
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) {
-        mostrarModal('Faça login', 'Por favor, faça login para acessar seus relatórios.');
-        setTimeout(() => { window.location.href = "login"; }, 2000);
-        return;
-    }
-
-    // Antes o link levava ?user_id=<uuid> e o Streamlit confiava nisso:
-    // quem tivesse o UUID de alguém via o financeiro daquela pessoa.
-    // Agora pedimos um código de uso único, válido por 5 minutos.
-    try {
-        const { data, error } = await supabase.functions.invoke('bi-token', { body: {} });
-        if (error) throw error;
-        if (!data?.token) throw new Error(data?.error || 'Não foi possível gerar o acesso.');
-
-        const urlStreamlit = "https://project-mei-app-dw-e5jih2p8ek6plegymc93ot.streamlit.app/";
-        window.open(`${urlStreamlit}?t=${encodeURIComponent(data.token)}`, '_blank');
-    } catch (e) {
-        console.error('Erro ao abrir relatório:', e);
-        mostrarModal('Erro', 'Não foi possível abrir o relatório agora. Tente novamente em instantes.', 'erro');
-    }
-}

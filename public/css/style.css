@@ -232,7 +232,18 @@ body:has(#banner-premium-expiring) .top-bar {
     /* 40px to account for banner height */
 }
 
-body:has(#banner-plano-teste) .sidebar,
+/* O banner do teste é fixo e o planos.js empurra o body em 40px.
+   A sidebar também é fixa: sem descontar esses 40px da altura, o card
+   de plano no rodapé dela fica abaixo da dobra. */
+@media (min-width: 769px) {
+    body:has(#banner-plano-teste) .sidebar {
+        top: 40px;
+        height: calc(100dvh - 40px);
+        max-height: calc(100dvh - 40px);
+        padding-top: 6px;
+    }
+}
+
 body:has(#banner-premium-expiring) .sidebar {
     padding-top: 6px;
 }
@@ -1197,7 +1208,15 @@ select {
 .sidebar {
     width: 260px;
     background: linear-gradient(180deg, #0a101d 0%, #080c16 100%);
+    min-height: 100vh;
     min-height: 100dvh;
+    /* Altura travada na tela: sem isso a sidebar cresce com o conteúdo,
+       o menu não rola e o card de plano (Premium/gratuito) é empurrado
+       para fora da parte visível em telas mais baixas. */
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
     position: fixed;
     display: flex;
     flex-direction: column;
@@ -1219,6 +1238,7 @@ select {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-shrink: 0;
 }
 
 .logo-area {
@@ -1256,7 +1276,9 @@ select {
     gap: 4px;
     padding: 1rem 0.8rem 6rem;
     flex: 1;
+    min-height: 0; /* permite rolar em vez de empurrar o card para fora */
     overflow-y: auto;
+    overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: var(--borda-cor) transparent;
 }
@@ -4177,6 +4199,9 @@ button.dropdown-item {
         top: 0;
         width: 270px !important;
         height: 100vh !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        overflow: hidden !important;
         background: linear-gradient(180deg, #0a101d 0%, #080c16 100%) !important;
         z-index: 1050;
         transition: left 0.3s cubic-bezier(.4, 0, .2, 1) !important;
@@ -4208,6 +4233,9 @@ button.dropdown-item {
         flex-direction: column !important;
         gap: 2px !important;
         padding: 0 !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        overscroll-behavior: contain;
     }
 
     .nav-item {
@@ -7565,6 +7593,7 @@ html[data-theme="light"] .btn-secondary:hover {
 
 .sidebar:has(.sidebar-plan-wrapper) .sidebar-nav {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     padding-bottom: 1rem;
 }
@@ -7572,6 +7601,7 @@ html[data-theme="light"] .btn-secondary:hover {
 .sidebar-plan-wrapper {
     padding: 0.75rem 0.85rem 1rem;
     margin-top: auto;
+    flex-shrink: 0;
 }
 
 .sidebar-plan-card {
@@ -7983,7 +8013,9 @@ html[data-theme="light"] .period-pill-input {
 
 .metric-card-styled .metric-value {
     margin-top: 0 !important;
-    font-size: 1.45rem !important;
+    /* Escala com a largura da tela: com 4 cards lado a lado, um valor
+       como "R$ 14.995,67" era cortado com reticências. */
+    font-size: clamp(1.15rem, 1.35vw, 1.45rem) !important;
     line-height: 1.2;
     white-space: nowrap;
     overflow: hidden;
@@ -8009,6 +8041,15 @@ html[data-theme="light"] .period-pill-input {
     height: 26px;
     flex-shrink: 0;
     opacity: 0.85;
+}
+
+/* Em telas em que os 4 cards ficam estreitos, o sparkline decorativo
+   roubava o espaço do valor e o número aparecia cortado. O valor vem
+   primeiro: escondemos a linha de tendência. */
+@media (max-width: 1600px) {
+    .metric-sparkline {
+        display: none;
+    }
 }
 
 .metric-card-styled.pos .metric-sparkline { color: #10b981; }
@@ -11235,6 +11276,19 @@ body.auth-split-page {
     color: var(--cor-sucesso);
 }
 
+.auth-author-link {
+    color: var(--texto-secundario);
+    text-decoration: none;
+    font-weight: 600;
+    border-bottom: 1px dotted rgba(148, 163, 184, .5);
+    transition: color .2s, border-color .2s;
+}
+
+.auth-author-link:hover {
+    color: var(--texto-principal);
+    border-color: var(--texto-principal);
+}
+
 /* ---------- Metade direita (Formulário) ---------- */
 .auth-split-right {
     display: flex;
@@ -11401,6 +11455,27 @@ body.auth-split-page {
     color: #fda4af;
 }
 
+.auth-terms-note {
+    margin: .2rem 0 1rem;
+    font-size: .74rem;
+    line-height: 1.6;
+    color: var(--texto-faint);
+    text-align: center;
+}
+
+.auth-terms-note a {
+    color: var(--texto-secundario);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px dotted rgba(148, 163, 184, .5);
+    transition: color .2s, border-color .2s;
+}
+
+.auth-terms-note a:hover {
+    color: var(--texto-principal);
+    border-color: var(--texto-principal);
+}
+
 .auth-btn-primary {
     width: 100%;
     height: 48px;
@@ -11518,6 +11593,27 @@ body.auth-split-page {
     text-decoration: none !important;
 }
 
+.auth-legal-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: .65rem;
+    font-size: .72rem;
+    color: var(--texto-faint);
+}
+
+.auth-legal-links a {
+    color: var(--texto-faint) !important;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.auth-legal-links a:hover {
+    color: var(--texto-secundario) !important;
+    text-decoration: none !important;
+}
+
 .auth-back-home i,
 .auth-back-home svg {
     width: 14px;
@@ -11542,6 +11638,37 @@ body.auth-split-page {
         justify-content: flex-start;
         padding-top: 2.5rem;
     }
+}
+
+/* ============================================================
+   Marca FinMEI — o mesmo selo (quadrado azul com "MEI")
+   na sidebar, no login, no cadastro e nas telas de senha.
+   ============================================================ */
+.logo-icon,
+.auth-brand-badge,
+.brand-logo,
+.brand-icon-small {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 60%, #8b5cf6 100%) !important;
+    color: #fff !important;
+    font-family: 'Sora', 'Inter', sans-serif !important;
+    font-weight: 800 !important;
+    letter-spacing: .04em !important;
+    text-transform: uppercase;
+    box-shadow: 0 6px 20px rgba(59, 130, 246, .32) !important;
+}
+
+/* Mesma proporção de texto em relação ao quadrado, seja ele 34px ou 56px. */
+.auth-brand-badge {
+    font-size: .75rem !important;
+    border-radius: 12px !important;
+}
+
+.brand-logo {
+    font-size: 1.05rem !important;
+}
+
+.brand-icon-small {
+    font-size: .9rem !important;
 }
 
 
