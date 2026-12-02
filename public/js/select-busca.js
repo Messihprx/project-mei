@@ -318,6 +318,12 @@ export function montarSelectBusca(alvo, config = {}) {
         }, 150);
     });
 
+    // Clicar no wrapper do combobox também abre a lista (útil em modais).
+    raiz.addEventListener('click', () => {
+        campo.focus();
+        abrirLista();
+    });
+
     const api = {
         el: raiz,
         setOpcoes(novasOpcoes) {
