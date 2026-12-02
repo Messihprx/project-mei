@@ -204,8 +204,15 @@ window.abrirModalGasto = function() {
     const modal = document.getElementById("modalGasto");
     if (modal) {
         modal.style.display = 'flex';
-        // Reset do form
+        // Reset do form nativo
         formGasto.reset();
+        // Reset do select busca (combobox) para limpar seleção visual
+        const selects = document.querySelectorAll('#contaGasto, #editContaGasto');
+        selects.forEach(sel => {
+            if (sel._selectBusca) {
+                sel._selectBusca.setValor('');
+            }
+        });
         document.getElementById("dataGasto").value = new Date().toISOString().substring(0, 10);
         lucide.createIcons();
     }
